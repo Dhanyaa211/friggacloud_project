@@ -1,0 +1,2 @@
+# friggacloud_project
+
