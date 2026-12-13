@@ -1,0 +1,21 @@
+import { Router } from "express";
+import { createWorkspace, deleteWorkspace, getWorkspace, inviteWorkspaceMember, listWorkspaces, removeWorkspaceMember, updateWorkspace, updateWorkspaceMember, } from "../controllers/workspaceController.js";
+import { createProject, listProjects } from "../controllers/projectController.js";
+import { authenticate } from "../middleware/authenticate.js";
+import { requireWorkspace } from "../middleware/authorize.js";
+import { validate } from "../middleware/validate.js";
+import { createProjectSchema, listProjectSchema } from "../validators/projectValidators.js";
+import { createWorkspaceSchema, inviteWorkspaceMemberSchema, listWorkspaceSchema, updateWorkspaceSchema, workspaceIdSchema, workspaceMemberParamsSchema, workspaceMemberSchema, } from "../validators/workspaceValidators.js";
+export const workspaceRouter = Router();
+workspaceRouter.use(authenticate);
+workspaceRouter.post("/", validate(createWorkspaceSchema), createWorkspace);
+workspaceRouter.get("/", validate(listWorkspaceSchema), listWorkspaces);
+workspaceRouter.get("/:workspaceId/projects", validate(listProjectSchema), requireWorkspace("member"), listProjects);
+workspaceRouter.post("/:workspaceId/projects", validate(createProjectSchema), requireWorkspace("contribute"), createProject);
+workspaceRouter.get("/:workspaceId", validate(workspaceIdSchema), requireWorkspace("member"), getWorkspace);
+workspaceRouter.patch("/:workspaceId", validate(updateWorkspaceSchema), requireWorkspace("manager"), updateWorkspace);
+workspaceRouter.delete("/:workspaceId", validate(workspaceIdSchema), requireWorkspace("owner"), deleteWorkspace);
+workspaceRouter.post("/:workspaceId/members", validate(inviteWorkspaceMemberSchema), requireWorkspace("manager"), inviteWorkspaceMember);
+workspaceRouter.patch("/:workspaceId/members/:userId", validate(workspaceMemberSchema), requireWorkspace("manager"), updateWorkspaceMember);
+workspaceRouter.delete("/:workspaceId/members/:userId", validate(workspaceMemberParamsSchema), requireWorkspace("manager"), removeWorkspaceMember);
+//# sourceMappingURL=workspaceRoutes.js.map
