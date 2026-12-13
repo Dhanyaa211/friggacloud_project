@@ -1,0 +1,22 @@
+import { Router } from "express";
+import { listProjectActivity } from "../controllers/commentController.js";
+import { addMember, deleteProject, getProject, listMembers, removeMember, updateMember, updateProject, } from "../controllers/projectController.js";
+import { createTask, listTasks } from "../controllers/taskController.js";
+import { authenticate } from "../middleware/authenticate.js";
+import { requireProject } from "../middleware/authorize.js";
+import { validate } from "../middleware/validate.js";
+import { addProjectMemberSchema, projectIdSchema, projectMemberParamsSchema, projectPageSchema, updateProjectMemberSchema, updateProjectSchema, } from "../validators/projectValidators.js";
+import { createTaskSchema, listTaskSchema } from "../validators/taskValidators.js";
+export const projectRouter = Router();
+projectRouter.use(authenticate);
+projectRouter.get("/:projectId", validate(projectIdSchema), requireProject("view"), getProject);
+projectRouter.patch("/:projectId", validate(updateProjectSchema), requireProject("manage"), updateProject);
+projectRouter.delete("/:projectId", validate(projectIdSchema), requireProject("delete"), deleteProject);
+projectRouter.get("/:projectId/members", validate(projectIdSchema), requireProject("view"), listMembers);
+projectRouter.post("/:projectId/members", validate(addProjectMemberSchema), requireProject("manage"), addMember);
+projectRouter.patch("/:projectId/members/:userId", validate(updateProjectMemberSchema), requireProject("manage"), updateMember);
+projectRouter.delete("/:projectId/members/:userId", validate(projectMemberParamsSchema), requireProject("manage"), removeMember);
+projectRouter.get("/:projectId/tasks", validate(listTaskSchema), requireProject("view"), listTasks);
+projectRouter.post("/:projectId/tasks", validate(createTaskSchema), requireProject("contribute"), createTask);
+projectRouter.get("/:projectId/activity", validate(projectPageSchema), requireProject("view"), listProjectActivity);
+//# sourceMappingURL=projectRoutes.js.map

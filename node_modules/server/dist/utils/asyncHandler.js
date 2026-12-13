@@ -1,0 +1,4 @@
+export const asyncHandler = (handler) => (req, res, next) => {
+    handler(req, res, next).catch(next);
+};
+//# sourceMappingURL=asyncHandler.js.map
